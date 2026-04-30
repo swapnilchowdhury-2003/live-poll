@@ -1,23 +1,31 @@
-# live-poll
+```markdown
 # LivePoll 🗳️
 
-A lightweight, serverless live polling web app. Create a question, share a QR code, collect answers in real time, and see the results on a pie chart — all from a single HTML file with no backend.
+A serverless live polling web app. Create a question, share a QR code, collect 
+votes from any device in real time, and see the results on a chart — all from 
+a single HTML file.
+
+## Live Demo
+
+https://your-username.github.io/live-poll/
 
 ## Features
 
-- Build a poll with up to 4 options
+- Create a poll with up to 4 options
 - Set a timer: 1, 2, or 3 minutes
 - Generates a QR code and shareable link instantly
-- Voters scan and submit from any device on the same network
+- Voters scan from any device on any network
 - Results update live as votes come in
 - Pie chart and percentage bar shown when time is up
-- All data lives in memory — nothing is stored, nothing persists after the session
+- Poll data is deleted from Firebase automatically when the timer ends
 
 ## How it works
 
-Poll data is encoded directly into the URL. Voters open that link (or scan the QR), which decodes the poll question from the URL and shows the voting page. Votes are sent back to the host tab using the browser's built-in BroadcastChannel API — no server, no WebSockets, no database.
-
-When the timer runs out, voting is locked and the results chart appears. Refreshing the host tab clears everything.
+The host creates a poll and gets a QR code linking to the same page with the 
+poll data encoded in the URL. Voters scan the QR, pick an option, and their 
+vote is written to Firebase Realtime Database. The host tab listens for changes 
+and updates the chart instantly. When the timer runs out, the poll node is 
+deleted from Firebase — nothing is stored permanently.
 
 ## Tech stack
 
@@ -25,24 +33,45 @@ When the timer runs out, voting is locked and the results chart appears. Refresh
 |------|---------|
 | HTML / CSS / Bootstrap 5 | Structure and responsive layout |
 | Vanilla JS (ES6) | All logic — no frameworks |
-| BroadcastChannel API | Real-time vote sync between tabs |
-| qrcode.js (CDN) | Client-side QR code generation |
-| Chart.js (CDN) | Pie and percentage bar charts |
+| Firebase Realtime Database | Live vote sync across devices |
+| qrcode.js | Client-side QR code generation |
+| Chart.js | Pie and percentage bar charts |
 
-## Limitations
+## Setup
 
-- Voters and the host must be on the **same browser / same origin** for BroadcastChannel to work (best for classroom or same-device demo use)
-- No data is saved — closing the tab ends the poll permanently
-- Not designed for large-scale or cross-device voting without a backend
+This app uses Firebase Realtime Database. To run your own instance:
+
+1. Go to console.firebase.google.com and create a project
+2. Enable Realtime Database and set rules to allow read/write
+3. Register a web app and copy the Firebase config
+4. Replace the `firebaseConfig` object in `index.html` with your own
+5. Deploy to GitHub Pages or any static host
 
 ## Deployment
 
-Upload the single `index.html` file to GitHub Pages or any static host. No build step required.
+No build step required. Upload `index.html` to GitHub Pages:
+
+1. Create a public repository
+2. Upload `index.html`
+3. Go to Settings → Pages → Deploy from branch → main → Save
+4. Your app will be live at `https://your-username.github.io/repo-name/`
 
 ## Usage
 
-1. Open the app and type your question and options
-2. Choose a timer duration
-3. Click **Start Poll** — a QR code and link will appear
-4. Participants scan or open the link and submit their vote
-5. Watch the countdown — results chart appears automatically when time is up
+1. Open the app and enter your question and options
+2. Choose a timer duration (1, 2, or 3 minutes)
+3. Click **Start Poll** — a QR code and shareable link will appear
+4. Participants scan the QR or open the link on their device
+5. Results chart appears automatically when the timer ends
+6. Poll data is wiped from Firebase after the session
+
+## Limitations
+
+- No authentication — anyone with the link can vote
+- One vote per session is enforced client-side only
+- Not designed for large-scale polling (Firebase free tier applies)
+
+## License
+
+MIT
+```
