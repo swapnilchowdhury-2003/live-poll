@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Live Poll</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<style>
+		:root {
+			--bg-1: #08111f;
+			--bg-2: #0d1930;
+			--panel: rgba(10, 19, 36, 0.76);
+			--panel-border: rgba(157, 180, 255, 0.18);
+			--text-main: #eaf0ff;
+			--text-soft: #a7b4d8;
+			--accent: #7db1ff;
+			--accent-2: #78f0c0;
+			--warning: #ffcf77;
+			--shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+		}
+
+		html, body {
+			min-height: 100%;
+		}
+
+		body {
+			margin: 0;
+			font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+			color: var(--text-main);
+			background:
+				radial-gradient(circle at top left, rgba(96, 138, 255, 0.26), transparent 28%),
+				radial-gradient(circle at 85% 15%, rgba(120, 240, 192, 0.16), transparent 24%),
+				linear-gradient(160deg, var(--bg-1), var(--bg-2));
+		}
+
+		.app-shell {
+			position: relative;
+			overflow: hidden;
+			min-height: 100vh;
+		}
+
+		.app-shell::before,
+		.app-shell::after {
+			content: "";
+			position: absolute;
+			inset: auto;
+			border-radius: 999px;
+			filter: blur(24px);
+			pointer-events: none;
+			opacity: 0.65;
+		}
+
+		.app-shell::before {
+			width: 240px;
+			height: 240px;
+			right: -100px;
+			top: 100px;
+			background: rgba(125, 177, 255, 0.15);
+		}
+
+		.app-shell::after {
+			width: 180px;
+			height: 180px;
+			left: -60px;
+			bottom: 120px;
+			background: rgba(120, 240, 192, 0.12);
+		}
+
+		.topbar {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1rem;
+			padding: 1.75rem 0 1rem;
+		}
+
+		.brand {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		.brand-mark {
+			width: 2.9rem;
+			height: 2.9rem;
+			border-radius: 1rem;
+			display: grid;
+			place-items: center;
+			background: linear-gradient(135deg, rgba(125, 177, 255, 0.95), rgba(120, 240, 192, 0.9));
+			color: #06101b;
+			font-weight: 800;
+			box-shadow: 0 12px 30px rgba(125, 177, 255, 0.22);
+		}
+
+		.brand-copy h1 {
+			font-size: 1.2rem;
+			line-height: 1;
+			margin: 0;
+			font-weight: 800;
+			letter-spacing: -0.03em;
+		}
+
+		.brand-copy p {
+			margin: 0.25rem 0 0;
+			color: var(--text-soft);
+			font-size: 0.92rem;
+		}
+
+		.glass-card {
+			background: var(--panel);
+			border: 1px solid var(--panel-border);
+			box-shadow: var(--shadow);
+			backdrop-filter: blur(18px);
+			-webkit-backdrop-filter: blur(18px);
+		}
+
+		.section-kicker {
+			color: var(--accent-2);
+			text-transform: uppercase;
+			letter-spacing: 0.18em;
+			font-size: 0.75rem;
+			font-weight: 700;
+		}
+
+		.hero-title {
+			font-size: clamp(2rem, 4vw, 3.4rem);
+			font-weight: 800;
+			line-height: 1.02;
+			letter-spacing: -0.05em;
+			margin: 0.4rem 0 0.8rem;
+		}
+
+		.hero-text {
+			color: var(--text-soft);
+			max-width: 62ch;
+		}
+
+		.muted-label {
+			color: var(--text-soft);
+			font-size: 0.88rem;
+		}
+
+		.form-control,
+		.form-select {
+			background-color: rgba(255, 255, 255, 0.07);
+			border-color: rgba(255, 255, 255, 0.12);
+			color: var(--text-main);
+			box-shadow: none;
+		}
+
+		.form-control::placeholder {
+			color: rgba(234, 240, 255, 0.42);
+		}
+
+		.form-control:focus,
+		.form-select:focus {
+			border-color: rgba(125, 177, 255, 0.6);
+			box-shadow: 0 0 0 0.2rem rgba(125, 177, 255, 0.14);
+			background-color: rgba(255, 255, 255, 0.09);
+			color: var(--text-main);
+		}
+
+		.form-select option {
+			color: #08111f;
+		}
+
+		.card-title-strong {
+			letter-spacing: -0.03em;
+			font-weight: 800;
+		}
+
+		.pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			padding: 0.4rem 0.75rem;
+			border-radius: 999px;
+			background: rgba(255, 255, 255, 0.08);
+			color: var(--text-soft);
+			font-size: 0.82rem;
+			border: 1px solid rgba(255, 255, 255, 0.08);
+		}
+
+		.share-url {
+			min-height: 3.25rem;
+			font-size: 0.95rem;
+		}
+
+		.qr-box {
+			min-height: 230px;
+			display: grid;
+			place-items: center;
+			border-radius: 1.2rem;
+			background: rgba(255, 255, 255, 0.92);
+			padding: 1rem;
+		}
+
+		.vote-option-btn {
+			min-height: 64px;
+			text-align: left;
+			border-width: 1px;
+			font-weight: 700;
+			letter-spacing: -0.01em;
+		}
+
+		.vote-option-btn span {
+			display: block;
+			color: rgba(234, 240, 255, 0.8);
+			font-weight: 500;
+			font-size: 0.88rem;
+			margin-top: 0.15rem;
+		}
+
+		.results-metric {
+			border-radius: 1rem;
+			background: rgba(255, 255, 255, 0.06);
+			border: 1px solid rgba(255, 255, 255, 0.08);
+			padding: 0.95rem 1rem;
+		}
+
+		.results-metric .value {
+			font-size: 1.5rem;
+			font-weight: 800;
+			letter-spacing: -0.04em;
+			line-height: 1;
+		}
+
+		.results-metric .label {
+			color: var(--text-soft);
+			font-size: 0.85rem;
+			margin-top: 0.35rem;
+		}
+
+		.result-row {
+			border: 1px solid rgba(255, 255, 255, 0.08);
+			border-radius: 0.95rem;
+			background: rgba(255, 255, 255, 0.05);
+			padding: 0.9rem;
+		}
+
+		.result-row + .result-row {
+			margin-top: 0.8rem;
+		}
+
+		.result-row .count {
+			font-weight: 800;
+		}
+
+		.progress {
+			height: 10px;
+			background: rgba(255, 255, 255, 0.08);
+		}
+
+		.panel-heading {
+			display: flex;
+			align-items: flex-start;
+			justify-content: space-between;
+			gap: 1rem;
+			margin-bottom: 1rem;
+		}
+
+		.countdown {
+			font-size: clamp(2rem, 5vw, 3rem);
+			font-weight: 800;
+			letter-spacing: -0.06em;
+			line-height: 1;
+		}
+
+		.chart-frame {
+			height: 320px;
+		}
+
+		.hidden-view {
+			display: none !important;
+		}
+
+		.footer-note {
+			color: rgba(234, 240, 255, 0.65);
+			font-size: 0.88rem;
+		}
+
+		@media (max-width: 575.98px) {
+			.topbar {
+				flex-direction: column;
+				align-items: flex-start;
+			}
+
+			.hero-title {
+				font-size: 1.8rem;
+			}
+
+			.chart-frame {
+				height: 260px;
+			}
+
+			.qr-box {
+				min-height: 200px;
+			}
+		}
+	</style>
+</head>
+<body>
+	<main class="app-shell">
+		<div class="container py-4 py-lg-5 position-relative">
+			<div class="topbar">
+				<div class="brand">
+					<div class="brand-mark">P</div>
+					<div class="brand-copy">
+						<h1>Live Poll</h1>
+						<p>No backend. One file. Real-time votes.</p>
+					</div>
+				</div>
+				<span class="pill">BroadcastChannel + base64 URL + Chart.js</span>
+			</div>
+
+			<section class="row g-4 align-items-start">
+				<div class="col-lg-12">
+					<div class="glass-card rounded-4 p-4 p-lg-5 mb-4">
+						<div id="createView">
+							<div class="section-kicker">Create poll</div>
+							<h2 class="hero-title">Spin up a live poll and share it instantly.</h2>
+							<p class="hero-text mb-4">Type a question, add up to four answers, choose a timer, and the app will generate a QR code plus a copyable URL that opens the voter page with no server.</p>
+							<div id="localHostNotice" class="alert alert-warning d-none mb-4" role="alert">
+								You are running this page from a local address. A QR code that points to <strong>localhost</strong> or <strong>127.0.0.1</strong> will not open on your phone. Paste a public or LAN URL below so the QR points to a reachable page.
+							</div>
+
+							<form id="createForm" class="row g-3">
+								<div class="col-12">
+									<label class="form-label muted-label" for="questionInput">Question</label>
+									<input id="questionInput" class="form-control form-control-lg" type="text" maxlength="140" placeholder="What should we order for lunch?" required>
+								</div>
+
+								<div class="col-12">
+									<label class="form-label muted-label" for="shareBaseUrlInput">Public or LAN URL</label>
+									<input id="shareBaseUrlInput" class="form-control" type="url" placeholder="https://your-site.github.io/live-poll/">
+									<div class="form-text text-light-emphasis mt-2">Leave this blank when the page is already hosted on a public URL. Use it when you are testing from localhost or a local server.</div>
+								</div>
+
+								<div class="col-12">
+									<label class="form-label muted-label">Options</label>
+									<div class="row g-3">
+										<div class="col-12 col-md-6"><input id="option1" class="form-control" type="text" maxlength="80" placeholder="Option 1" required></div>
+										<div class="col-12 col-md-6"><input id="option2" class="form-control" type="text" maxlength="80" placeholder="Option 2" required></div>
+										<div class="col-12 col-md-6"><input id="option3" class="form-control" type="text" maxlength="80" placeholder="Option 3 (optional)"></div>
+										<div class="col-12 col-md-6"><input id="option4" class="form-control" type="text" maxlength="80" placeholder="Option 4 (optional)"></div>
+									</div>
+								</div>
+
+								<div class="col-12 col-md-4">
+									<label class="form-label muted-label" for="timerSelect">Timer</label>
+									<select id="timerSelect" class="form-select form-select-lg">
+										<option value="1">1 minute</option>
+										<option value="2">2 minutes</option>
+										<option value="3">3 minutes</option>
+									</select>
+								</div>
+
+								<div class="col-12 d-flex flex-wrap gap-2 pt-2">
+									<button class="btn btn-primary btn-lg px-4" type="submit">Start poll</button>
+									<button id="fillDemoBtn" class="btn btn-outline-light btn-lg px-4" type="button">Load example</button>
+								</div>
+							</form>
+						</div>
+
+						<div id="shareView" class="hidden-view">
+							<div class="section-kicker">Share</div>
+							<h2 class="hero-title mb-3">Share this poll link or scan the QR code.</h2>
+							<p id="shareQuestion" class="hero-text mb-4"></p>
+
+							<div class="row g-4 align-items-stretch">
+								<div class="col-lg-4">
+									<div class="qr-box h-100">
+										<div id="qrTarget"></div>
+									</div>
+								</div>
+								<div class="col-lg-8">
+									<div class="h-100 d-flex flex-column gap-3">
+										<div>
+											<label class="form-label muted-label" for="shareUrl">Copyable URL</label>
+											<div class="input-group input-group-lg">
+												<input id="shareUrl" class="form-control share-url" type="text" readonly>
+												<button id="copyUrlBtn" class="btn btn-outline-light" type="button">Copy</button>
+											</div>
+										</div>
+
+										<div class="row g-3">
+											<div class="col-md-6">
+												<div class="results-metric">
+													<div class="value" id="shareTimerText">--:--</div>
+													<div class="label">Timer starts as soon as the poll is created</div>
+												</div>
+											</div>
+											<div class="col-md-6">
+												<div class="results-metric">
+													<div class="value" id="shareCountText">0</div>
+													<div class="label">Live votes arrive over BroadcastChannel</div>
+												</div>
+											</div>
+										</div>
+
+										<div class="footer-note">Open the URL on a phone or another tab. The poll data stays in memory only and never hits localStorage or a backend.</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-lg-12">
+					<div id="resultsView" class="glass-card rounded-4 p-4 p-lg-5 hidden-view">
+						<div class="panel-heading">
+							<div>
+								<div class="section-kicker">Results</div>
+								<h2 class="card-title-strong h3 mb-2">Live countdown and real-time votes</h2>
+								<p id="resultsQuestion" class="hero-text mb-0"></p>
+							</div>
+							<div class="text-lg-end">
+								<div id="countdownText" class="countdown">--:--</div>
+								<div class="muted-label">remaining</div>
+							</div>
+						</div>
+
+						<div class="row g-3 mb-4">
+							<div class="col-md-4">
+								<div class="results-metric h-100">
+									<div class="value" id="totalVotesText">0</div>
+									<div class="label">Votes received</div>
+								</div>
+							</div>
+							<div class="col-md-4">
+								<div class="results-metric h-100">
+									<div class="value" id="uniqueOptionsText">0</div>
+									<div class="label">Options in this poll</div>
+								</div>
+							</div>
+							<div class="col-md-4">
+								<div class="results-metric h-100">
+									<div class="value" id="statusText">Live</div>
+									<div class="label">Current poll state</div>
+								</div>
+							</div>
+						</div>
+
+						<div id="liveResultsList" class="mb-4"></div>
+
+						<div id="finalChartsWrap" class="row g-4 hidden-view">
+							<div class="col-lg-6">
+								<div class="results-metric h-100">
+									<div class="card-title-strong h5 mb-3">Pie chart</div>
+									<div class="chart-frame"><canvas id="pieChartCanvas"></canvas></div>
+								</div>
+							</div>
+							<div class="col-lg-6">
+								<div class="results-metric h-100">
+									<div class="card-title-strong h5 mb-3">Percentage bars</div>
+									<div class="chart-frame"><canvas id="barChartCanvas"></canvas></div>
+								</div>
+							</div>
+						</div>
+
+						<div class="d-flex flex-wrap gap-2 mt-4">
+							<button id="resetBtn" class="btn btn-outline-light btn-lg px-4" type="button">Reset</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-lg-12">
+					<div id="voteView" class="glass-card rounded-4 p-4 p-lg-5 hidden-view">
+						<div class="section-kicker">Vote</div>
+						<h2 class="card-title-strong h3 mb-3">Pick one answer</h2>
+						<p id="voteQuestion" class="hero-text mb-4"></p>
+
+						<div id="voteOptions" class="d-grid gap-3"></div>
+
+						<div id="voteStatus" class="alert alert-info mt-4 mb-0 d-none" role="status"></div>
+					</div>
+				</div>
+			</section>
+		</div>
+	</main>
+
+	<script>
+		const channelName = 'poll-channel';
+		const appState = {
+			poll: null,
+			channel: null,
+			countdownHandle: null,
+			hasVoted: false,
+			finalSnapshot: null,
+			pieChart: null,
+			barChart: null
+		};
+
+		const elements = {
+			createView: document.getElementById('createView'),
+			shareView: document.getElementById('shareView'),
+			resultsView: document.getElementById('resultsView'),
+			voteView: document.getElementById('voteView'),
+			createForm: document.getElementById('createForm'),
+			questionInput: document.getElementById('questionInput'),
+			option1: document.getElementById('option1'),
+			option2: document.getElementById('option2'),
+			option3: document.getElementById('option3'),
+			option4: document.getElementById('option4'),
+			timerSelect: document.getElementById('timerSelect'),
+			fillDemoBtn: document.getElementById('fillDemoBtn'),
+			shareBaseUrlInput: document.getElementById('shareBaseUrlInput'),
+			localHostNotice: document.getElementById('localHostNotice'),
+			shareQuestion: document.getElementById('shareQuestion'),
+			shareUrl: document.getElementById('shareUrl'),
+			copyUrlBtn: document.getElementById('copyUrlBtn'),
+			qrTarget: document.getElementById('qrTarget'),
+			shareTimerText: document.getElementById('shareTimerText'),
+			shareCountText: document.getElementById('shareCountText'),
+			resultsQuestion: document.getElementById('resultsQuestion'),
+			countdownText: document.getElementById('countdownText'),
+			totalVotesText: document.getElementById('totalVotesText'),
+			uniqueOptionsText: document.getElementById('uniqueOptionsText'),
+			statusText: document.getElementById('statusText'),
+			liveResultsList: document.getElementById('liveResultsList'),
+			finalChartsWrap: document.getElementById('finalChartsWrap'),
+			pieChartCanvas: document.getElementById('pieChartCanvas'),
+			barChartCanvas: document.getElementById('barChartCanvas'),
+			resetBtn: document.getElementById('resetBtn'),
+			voteQuestion: document.getElementById('voteQuestion'),
+			voteOptions: document.getElementById('voteOptions'),
+			voteStatus: document.getElementById('voteStatus')
+		};
+
+		const colorPalette = [
+			'#7db1ff',
+			'#78f0c0',
+			'#ffcf77',
+			'#ff8fa3'
+		];
+
+		function setVisible(viewName) {
+			const viewMap = {
+				create: elements.createView,
+				share: elements.shareView,
+				results: elements.resultsView,
+				vote: elements.voteView
+			};
+
+			Object.entries(viewMap).forEach(([name, node]) => {
+				if (!node) {
+					return;
+				}
+				const shouldShow = Array.isArray(viewName) ? viewName.includes(name) : viewName === name;
+				node.classList.toggle('hidden-view', !shouldShow);
+			});
+		}
+
+		function setPanels({ create = false, share = false, results = false, vote = false }) {
+			if (create || (!share && !results && !vote)) {
+				elements.createView.classList.remove('hidden-view');
+				elements.shareView.classList.add('hidden-view');
+				elements.resultsView.classList.add('hidden-view');
+				elements.voteView.classList.add('hidden-view');
+				return;
+			}
+
+			elements.createView.classList.toggle('hidden-view', !create);
+			elements.shareView.classList.toggle('hidden-view', !share);
+			elements.resultsView.classList.toggle('hidden-view', !results);
+			elements.voteView.classList.toggle('hidden-view', !vote);
+		}
+
+		function base64UrlEncode(text) {
+			const bytes = new TextEncoder().encode(text);
+			let binary = '';
+			bytes.forEach((byte) => {
+				binary += String.fromCharCode(byte);
+			});
+			return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+		}
+
+		function base64UrlDecode(text) {
+			const normalized = text.replace(/-/g, '+').replace(/_/g, '/');
+			const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+			const binary = atob(padded);
+			const bytes = new Uint8Array(binary.length);
+			for (let index = 0; index < binary.length; index += 1) {
+				bytes[index] = binary.charCodeAt(index);
+			}
+			return new TextDecoder().decode(bytes);
+		}
+
+		function readOptionsFromForm() {
+			return [elements.option1.value.trim(), elements.option2.value.trim(), elements.option3.value.trim(), elements.option4.value.trim()].filter(Boolean);
+		}
+
+		function isLoopbackHost() {
+			return window.location.protocol === 'file:' || ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+		}
+
+		function getShareBaseUrl() {
+			const manualBaseUrl = elements.shareBaseUrlInput.value.trim();
+			if (manualBaseUrl) {
+				try {
+					const parsed = new URL(manualBaseUrl);
+					if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+						parsed.search = '';
+						parsed.hash = '';
+						return parsed.toString().replace(/\/$/, '');
+					}
+				} catch (error) {
+					return null;
+				}
+			}
+
+			if (isLoopbackHost()) {
+				return null;
+			}
+
+			const baseUrl = new URL(window.location.href);
+			baseUrl.search = '';
+			baseUrl.hash = '';
+			return baseUrl.toString().replace(/\/$/, '');
+		}
+
+		function createPollPayload(poll) {
+			return {
+				i: poll.id,
+				q: poll.question,
+				o: poll.options,
+				d: poll.durationMinutes,
+				s: poll.startsAt,
+				e: poll.endsAt
+			};
+		}
+
+		function buildShareUrl(poll) {
+			const baseUrl = getShareBaseUrl();
+			if (!baseUrl) {
+				return null;
+			}
+
+			const url = new URL(baseUrl);
+			url.search = '';
+			url.hash = '';
+			url.searchParams.set('poll', base64UrlEncode(JSON.stringify(createPollPayload(poll))));
+			return url.toString();
+		}
+
+		function formatTime(ms) {
+			const safeMs = Math.max(0, ms);
+			const totalSeconds = Math.ceil(safeMs / 1000);
+			const minutes = Math.floor(totalSeconds / 60);
+			const seconds = totalSeconds % 60;
+			return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+		}
+
+		function getRemainingMs() {
+			if (!appState.poll) {
+				return 0;
+			}
+			return appState.poll.endsAt - Date.now();
+		}
+
+		function getCounts() {
+			if (!appState.poll) {
+				return [];
+			}
+			if (appState.poll.status === 'ended' && Array.isArray(appState.finalSnapshot)) {
+				return appState.finalSnapshot.slice();
+			}
+			return appState.poll.votes.slice();
+		}
+
+		function getTotalVotes(counts) {
+			return counts.reduce((sum, count) => sum + count, 0);
+		}
+
+		function percentagesFromCounts(counts) {
+			const total = getTotalVotes(counts);
+			if (!total) {
+				return counts.map(() => 0);
+			}
+			return counts.map((count) => Math.round((count / total) * 100));
+		}
+
+		function renderQRCode(url) {
+			elements.qrTarget.innerHTML = '';
+			new QRCode(elements.qrTarget, {
+				text: url,
+				width: 280,
+				height: 280,
+				colorDark: '#0a1220',
+				colorLight: '#ffffff',
+				correctLevel: QRCode.CorrectLevel.M
+			});
+		}
+
+		function updateLocalHostNotice() {
+			elements.localHostNotice.classList.toggle('d-none', !isLoopbackHost());
+		}
+
+		function destroyCharts() {
+			if (appState.pieChart) {
+				appState.pieChart.destroy();
+				appState.pieChart = null;
+			}
+			if (appState.barChart) {
+				appState.barChart.destroy();
+				appState.barChart = null;
+			}
+		}
+
+		function escapeHtml(value) {
+			const div = document.createElement('div');
+			div.textContent = value;
+			return div.innerHTML;
+		}
+
+		function renderLiveResultRows(counts) {
+			const poll = appState.poll;
+			if (!poll) {
+				elements.liveResultsList.innerHTML = '';
+				return;
+			}
+
+			const total = getTotalVotes(counts);
+			const percentages = percentagesFromCounts(counts);
+			elements.liveResultsList.innerHTML = poll.options.map((option, index) => {
+				const count = counts[index] || 0;
+				const percent = percentages[index] || 0;
+				const activeColor = colorPalette[index % colorPalette.length];
+				return `
+					<div class="result-row">
+						<div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+							<div>
+								<div class="fw-semibold">${escapeHtml(option)}</div>
+								<div class="muted-label">${percent}% of ${total} vote${total === 1 ? '' : 's'}</div>
+							</div>
+							<div class="count">${count}</div>
+						</div>
+						<div class="progress">
+							<div class="progress-bar" role="progressbar" style="width: ${percent}%; background: ${activeColor};" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"></div>
+						</div>
+					</div>
+				`;
+			}).join('');
+		}
+
+		function updateHostMetrics() {
+			if (!appState.poll) {
+				return;
+			}
+
+			const counts = getCounts();
+			const totalVotes = getTotalVotes(counts);
+			elements.shareCountText.textContent = String(totalVotes);
+			elements.totalVotesText.textContent = String(totalVotes);
+			elements.uniqueOptionsText.textContent = String(appState.poll.options.length);
+			elements.shareTimerText.textContent = formatTime(getRemainingMs());
+			elements.countdownText.textContent = formatTime(getRemainingMs());
+			elements.statusText.textContent = appState.poll.status === 'ended' ? 'Closed' : 'Live';
+			renderLiveResultRows(counts);
+		}
+
+		function renderFinalCharts(counts) {
+			destroyCharts();
+
+			const labels = appState.poll.options;
+			const total = getTotalVotes(counts);
+			const percentages = percentagesFromCounts(counts);
+			const pieColors = labels.map((_, index) => colorPalette[index % colorPalette.length]);
+
+			appState.pieChart = new Chart(elements.pieChartCanvas, {
+				type: 'pie',
+				data: {
+					labels,
+					datasets: [{
+						data: counts,
+						backgroundColor: pieColors,
+						borderColor: '#0b1323',
+						borderWidth: 2
+					}]
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+					plugins: {
+						legend: {
+							labels: { color: '#eaf0ff' }
+						},
+						tooltip: {
+							callbacks: {
+								label(context) {
+									const value = context.raw || 0;
+									const percent = total ? Math.round((value / total) * 100) : 0;
+									return `${context.label}: ${value} (${percent}%)`;
+								}
+							}
+						}
+					}
+				}
+			});
+
+			appState.barChart = new Chart(elements.barChartCanvas, {
+				type: 'bar',
+				data: {
+					labels,
+					datasets: [{
+						label: 'Percentage',
+						data: percentages,
+						backgroundColor: pieColors,
+						borderRadius: 10,
+						borderSkipped: false
+					}]
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+					indexAxis: 'y',
+					scales: {
+						x: {
+							beginAtZero: true,
+							max: 100,
+							ticks: {
+								color: '#a7b4d8',
+								callback(value) {
+									return `${value}%`;
+								}
+							},
+							grid: {
+								color: 'rgba(255, 255, 255, 0.08)'
+							}
+						},
+						y: {
+							ticks: {
+								color: '#eaf0ff'
+							},
+							grid: {
+								display: false
+							}
+						}
+					},
+					plugins: {
+						legend: {
+							display: false
+						},
+						tooltip: {
+							callbacks: {
+								label(context) {
+									return `${context.raw}%`;
+								}
+							}
+						}
+					}
+				}
+			});
+		}
+
+		function setupChannel() {
+			if (appState.channel) {
+				appState.channel.close();
+			}
+
+			appState.channel = new BroadcastChannel(channelName);
+			appState.channel.onmessage = (event) => {
+				const message = event.data || {};
+				if (!appState.poll || message.pollId !== appState.poll.id) {
+					return;
+				}
+
+				if (message.type === 'vote' && appState.poll.status === 'active') {
+					const optionIndex = Number(message.optionIndex);
+					if (Number.isInteger(optionIndex) && optionIndex >= 0 && optionIndex < appState.poll.votes.length) {
+						appState.poll.votes[optionIndex] += 1;
+						updateHostMetrics();
+					}
+				}
+
+				if (message.type === 'end') {
+					if (appState.poll.status !== 'ended') {
+						endPoll(false);
+					}
+				}
+
+				if (message.type === 'reset') {
+					resetApp(false);
+				}
+			};
+		}
+
+		function tickCountdown() {
+			if (!appState.poll) {
+				return;
+			}
+
+			const remainingMs = getRemainingMs();
+			elements.shareTimerText.textContent = formatTime(remainingMs);
+			elements.countdownText.textContent = formatTime(remainingMs);
+
+			if (remainingMs <= 0 && appState.poll.status === 'active') {
+				endPoll(true);
+			}
+		}
+
+		function startCountdown() {
+			clearInterval(appState.countdownHandle);
+			tickCountdown();
+			appState.countdownHandle = setInterval(tickCountdown, 1000);
+		}
+
+		function endPoll(announce = true) {
+			if (!appState.poll || appState.poll.status === 'ended') {
+				return;
+			}
+
+			clearInterval(appState.countdownHandle);
+			appState.countdownHandle = null;
+			appState.finalSnapshot = appState.poll.votes.slice();
+			appState.poll.votes = appState.poll.votes.map(() => 0);
+			appState.poll.status = 'ended';
+			destroyCharts();
+			elements.statusText.textContent = 'Closed';
+			elements.liveResultsList.classList.add('hidden-view');
+			elements.finalChartsWrap.classList.remove('hidden-view');
+			renderFinalCharts(appState.finalSnapshot);
+			updateHostMetrics();
+
+			if (announce && appState.channel) {
+				appState.channel.postMessage({ type: 'end', pollId: appState.poll.id });
+			}
+		}
+
+		function renderVoteView(poll) {
+			appState.hasVoted = false;
+			elements.voteQuestion.textContent = poll.question;
+			elements.voteOptions.innerHTML = '';
+			elements.voteStatus.classList.add('d-none');
+
+			poll.options.forEach((option, index) => {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.className = 'btn btn-outline-light btn-lg vote-option-btn';
+				button.innerHTML = `${escapeHtml(option)}<span>Tap to submit your vote</span>`;
+				button.addEventListener('click', () => submitVote(index));
+				elements.voteOptions.appendChild(button);
+			});
+
+			setPanels({ vote: true });
+
+			if (Date.now() >= poll.endsAt) {
+				showVoteEndedMessage();
+			} else {
+				setupChannel();
+			}
+		}
+
+		function showVoteEndedMessage() {
+			elements.voteOptions.querySelectorAll('button').forEach((button) => {
+				button.disabled = true;
+			});
+			elements.voteStatus.textContent = 'This poll has ended. Thanks for checking it out.';
+			elements.voteStatus.classList.remove('d-none');
+			appState.hasVoted = true;
+		}
+
+		function submitVote(optionIndex) {
+			if (!appState.poll || appState.hasVoted) {
+				return;
+			}
+
+			if (Date.now() >= appState.poll.endsAt) {
+				showVoteEndedMessage();
+				return;
+			}
+
+			appState.hasVoted = true;
+			elements.voteOptions.querySelectorAll('button').forEach((button) => {
+				button.disabled = true;
+			});
+			elements.voteStatus.textContent = 'Thanks! Your vote was recorded.';
+			elements.voteStatus.classList.remove('d-none');
+
+			if (appState.channel) {
+				appState.channel.postMessage({
+					type: 'vote',
+					pollId: appState.poll.id,
+					optionIndex
+				});
+			}
+		}
+
+		function resetApp(announce = true) {
+			clearInterval(appState.countdownHandle);
+			appState.countdownHandle = null;
+			destroyCharts();
+
+			if (announce && appState.channel && appState.poll) {
+				appState.channel.postMessage({ type: 'reset', pollId: appState.poll.id });
+			}
+
+			if (appState.channel) {
+				appState.channel.close();
+				appState.channel = null;
+			}
+
+			appState.poll = null;
+			appState.hasVoted = false;
+			appState.finalSnapshot = null;
+			elements.createForm.reset();
+			elements.questionInput.focus();
+			elements.shareBaseUrlInput.value = '';
+			elements.shareUrl.value = '';
+			elements.shareQuestion.textContent = '';
+			elements.shareTimerText.textContent = '--:--';
+			elements.shareCountText.textContent = '0';
+			elements.resultsQuestion.textContent = '';
+			elements.countdownText.textContent = '--:--';
+			elements.totalVotesText.textContent = '0';
+			elements.uniqueOptionsText.textContent = '0';
+			elements.statusText.textContent = 'Live';
+			elements.liveResultsList.innerHTML = '';
+			elements.liveResultsList.classList.remove('hidden-view');
+			elements.finalChartsWrap.classList.add('hidden-view');
+			elements.voteOptions.innerHTML = '';
+			elements.voteStatus.classList.add('d-none');
+			elements.qrTarget.innerHTML = '';
+			setPanels({ create: true });
+			updateLocalHostNotice();
+		}
+
+		function startPoll() {
+			const question = elements.questionInput.value.trim();
+			const options = readOptionsFromForm();
+			const durationMinutes = Number(elements.timerSelect.value);
+
+			if (!question || options.length < 2) {
+				return;
+			}
+
+			clearInterval(appState.countdownHandle);
+			destroyCharts();
+
+			appState.poll = {
+				id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+				question,
+				options,
+				durationMinutes,
+				startsAt: Date.now(),
+				endsAt: Date.now() + durationMinutes * 60 * 1000,
+				votes: options.map(() => 0),
+				status: 'active'
+			};
+
+			appState.finalSnapshot = null;
+			appState.hasVoted = false;
+
+			const shareUrl = buildShareUrl(appState.poll);
+			updateLocalHostNotice();
+			if (!shareUrl) {
+				elements.shareQuestion.textContent = question;
+				elements.shareUrl.value = '';
+				elements.qrTarget.innerHTML = '<div class="text-center text-dark fw-semibold px-3">Enter a public or LAN URL to generate a scannable QR code.</div>';
+				elements.shareTimerText.textContent = formatTime(appState.poll.endsAt - Date.now());
+				elements.shareCountText.textContent = '0';
+				elements.resultsQuestion.textContent = question;
+				elements.totalVotesText.textContent = '0';
+				elements.uniqueOptionsText.textContent = String(options.length);
+				elements.statusText.textContent = 'Live';
+				elements.liveResultsList.classList.remove('hidden-view');
+				elements.finalChartsWrap.classList.add('hidden-view');
+				setPanels({ share: true, results: true });
+				setupChannel();
+				startCountdown();
+				updateHostMetrics();
+				return;
+			}
+			elements.shareQuestion.textContent = question;
+			elements.shareUrl.value = shareUrl;
+			renderQRCode(shareUrl);
+
+			elements.resultsQuestion.textContent = question;
+			elements.totalVotesText.textContent = '0';
+			elements.uniqueOptionsText.textContent = String(options.length);
+			elements.statusText.textContent = 'Live';
+			elements.liveResultsList.classList.remove('hidden-view');
+			elements.finalChartsWrap.classList.add('hidden-view');
+
+			setPanels({ share: true, results: true });
+			setupChannel();
+			startCountdown();
+			updateHostMetrics();
+		}
+
+		function copyShareUrl() {
+			const value = elements.shareUrl.value;
+			if (!value) {
+				return;
+			}
+
+			navigator.clipboard.writeText(value).then(() => {
+				const original = elements.copyUrlBtn.textContent;
+				elements.copyUrlBtn.textContent = 'Copied';
+				setTimeout(() => {
+					elements.copyUrlBtn.textContent = original;
+				}, 1200);
+			}).catch(() => {
+				elements.shareUrl.focus();
+				elements.shareUrl.select();
+				document.execCommand('copy');
+			});
+		}
+
+		function loadDemo() {
+			elements.questionInput.value = 'Which feature should we ship next?';
+			elements.option1.value = 'Dark mode refresh';
+			elements.option2.value = 'Mobile QR flow';
+			elements.option3.value = 'Live analytics';
+			elements.option4.value = 'Custom themes';
+			elements.timerSelect.value = '2';
+		}
+
+		function decodePollFromUrl() {
+			const params = new URLSearchParams(window.location.search);
+			const encoded = params.get('poll');
+			if (!encoded) {
+				return null;
+			}
+
+			try {
+				const payload = JSON.parse(base64UrlDecode(encoded));
+				const question = payload.question || payload.q;
+				const options = payload.options || payload.o;
+				if (!payload || !question || !Array.isArray(options) || !options.length) {
+					return null;
+				}
+				return payload;
+			} catch (error) {
+				return null;
+			}
+		}
+
+		function enterVoteModeFromUrl() {
+			const pollPayload = decodePollFromUrl();
+			if (!pollPayload) {
+				return false;
+			}
+
+			const question = pollPayload.question || pollPayload.q;
+			const options = (pollPayload.options || pollPayload.o || []).slice(0, 4);
+			const durationMinutes = Number(pollPayload.durationMinutes || pollPayload.d) || 1;
+			const startsAt = Number(pollPayload.startsAt || pollPayload.s) || Date.now();
+			const endsAt = Number(pollPayload.endsAt || pollPayload.e) || (startsAt + durationMinutes * 60 * 1000);
+			const pollId = pollPayload.id || pollPayload.i || String(Date.now());
+
+			appState.poll = {
+				id: pollId,
+				question,
+				options,
+				durationMinutes,
+				startsAt,
+				endsAt,
+				votes: options.map(() => 0),
+				status: Date.now() >= endsAt ? 'ended' : 'active'
+			};
+
+			renderVoteView(appState.poll);
+
+			if (appState.poll.status === 'ended') {
+				showVoteEndedMessage();
+			} else {
+				setupChannel();
+			}
+
+			return true;
+		}
+
+		elements.createForm.addEventListener('submit', (event) => {
+			event.preventDefault();
+			startPoll();
+		});
+
+		elements.copyUrlBtn.addEventListener('click', copyShareUrl);
+		elements.resetBtn.addEventListener('click', () => resetApp(true));
+		elements.fillDemoBtn.addEventListener('click', loadDemo);
+
+		[elements.questionInput, elements.option1, elements.option2, elements.option3, elements.option4].forEach((input) => {
+			input.addEventListener('input', () => {
+				input.setCustomValidity('');
+			});
+		});
+
+		window.addEventListener('beforeunload', () => {
+			clearInterval(appState.countdownHandle);
+			if (appState.channel) {
+				appState.channel.close();
+			}
+		});
+
+		const openedInVoteMode = enterVoteModeFromUrl();
+		if (!openedInVoteMode) {
+			setPanels({ create: true });
+			updateLocalHostNotice();
+		}
+	</script>
+</body>
+</html>
